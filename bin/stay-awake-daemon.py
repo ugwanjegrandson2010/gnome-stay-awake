@@ -14,7 +14,7 @@ import sys
 
 import gi
 gi.require_version('Gio', '2.0')
-from gi.repository import Gio, GLib
+from gi.repository import Gio, GLib, GLibUnix
 
 SCHEMA = 'org.gnome.shell.extensions.stay-awake'
 WHO = 'stay-awake@hermes.local'
@@ -123,7 +123,7 @@ def main():
         return GLib.SOURCE_REMOVE
 
     for sig in (signal.SIGTERM, signal.SIGINT):
-        GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, sig, terminate)
+        GLibUnix.signal_add(GLib.PRIORITY_DEFAULT, sig, terminate)
     print('stay-awake: daemon ready', flush=True)
     loop.run()
     return 0

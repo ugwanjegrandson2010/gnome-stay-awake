@@ -49,7 +49,8 @@ class ArtifactTests(unittest.TestCase):
         src = (ROOT / 'bin' / 'stay-awake-daemon.py').read_text()
         for token in ('systemd-inhibit', '--what=sleep:idle:handle-lid-switch',
                       '--mode=block', '/bin/cat', 'PIPE', 'close',
-                      'start_new_session', 'killpg', 'watchdog'):
+                      'start_new_session', 'killpg', 'watchdog',
+                      'GLibUnix', 'signal_add'):
             self.assertIn(token, src, f'daemon missing {token}')
 
     def test_extension_toggles_setting_and_has_no_subprocess(self):

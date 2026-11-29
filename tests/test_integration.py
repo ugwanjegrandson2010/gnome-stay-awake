@@ -105,6 +105,8 @@ class LiveDaemonTests(unittest.TestCase):
         self.assertTrue(wait_for(inhibitor_lines))
         self.proc.send_signal(signal.SIGTERM)
         self.assertEqual(self.proc.wait(timeout=6), 0)
+        output = self.proc.stdout.read()
+        self.assertNotIn('PyGIDeprecationWarning', output, output)
         self.assertTrue(wait_for(lambda: not inhibitor_lines()))
 
 
