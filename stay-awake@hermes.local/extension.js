@@ -16,6 +16,10 @@ export default class StayAwakeExtension extends Extension {
         this._indicator.add_child(this._icon);
         Main.panel.addToStatusArea(this.uuid, this._indicator);
 
+        this._settingsSignal = this._settings.connect(
+            'changed::enabled',
+            () => this._updateIcon(this._settings.get_boolean('enabled')));
+
         this._indicator.connect('clicked', () => {
             this._settings.set_boolean('enabled',
                 !this._settings.get_boolean('enabled'));
@@ -25,6 +29,10 @@ export default class StayAwakeExtension extends Extension {
     }
 
     disable() {
+        if (this._settingsSignal) {
+            this._settings.disconnect(this._settingsSignal);
+            this._settingsSignal = 0;
+        }
         this._indicator?.destroy();
         this._indicator = null;
         this._icon = null;

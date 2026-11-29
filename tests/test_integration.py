@@ -52,10 +52,13 @@ def wait_for(predicate, timeout=8):
                      'set STAY_AWAKE_INTEGRATION=1 to run live daemon tests')
 class LiveDaemonTests(unittest.TestCase):
     def setUp(self):
+        subprocess.run(['systemctl', '--user', 'stop', 'stay-awake.service'],
+                       capture_output=True)
         set_state(False)
-        self.proc = subprocess.Popen([str(DAEMON), '--schemadir', str(SCHEMA_DIR)],
-                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                     text=True)
+        self.proc = subprocess.Popen(
+            [str(DAEMON), '--schemadir', str(SCHEMA_DIR),
+             '--watchdog-interval', '1'],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
     def tearDown(self):
         if self.proc.poll() is None:
@@ -68,6 +71,8 @@ class LiveDaemonTests(unittest.TestCase):
         if self.proc.stdout:
             self.proc.stdout.close()
         set_state(False)
+        subprocess.run(['systemctl', '--user', 'start', 'stay-awake.service'],
+                       capture_output=True)
 
     def test_enabled_state_creates_blocking_inhibitor(self):
         set_state(True)
@@ -83,6 +88,17 @@ class LiveDaemonTests(unittest.TestCase):
         leftovers = subprocess.run(['pgrep', '-af', 'systemd-inhibit.*' + WHO],
                                    capture_output=True, text=True).stdout.strip()
         self.assertEqual(leftovers, '', leftovers)
+
+    def test_watchdog_restores_inhibitor_after_child_crash(self):
+        set_state(True)
+        self.assertTrue(wait_for(inhibitor_lines))
+        pids = subprocess.run(
+            ['pgrep', '-f', '^/usr/bin/systemd-inhibit .*' + WHO],
+            capture_output=True, text=True, check=True).stdout.split()
+        self.assertTrue(pids, 'no inhibitor child found')
+        os.kill(int(pids[0]), signal.SIGKILL)
+        self.assertTrue(wait_for(lambda: len(inhibitor_lines()) >= 1, timeout=15),
+                        'watchdog did not restore the inhibitor')
 
     def test_sigterm_stops_cleanly(self):
         set_state(True)

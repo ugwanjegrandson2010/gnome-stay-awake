@@ -36,7 +36,7 @@ def default_schema_dir():
 
 
 class StayAwakeDaemon:
-    def __init__(self, schema_dir):
+    def __init__(self, schema_dir, watchdog_interval=20):
         source = Gio.SettingsSchemaSource.new_from_directory(
             str(schema_dir), Gio.SettingsSchemaSource.get_default(), False)
         schema = source.lookup(SCHEMA, True)
@@ -44,6 +44,8 @@ class StayAwakeDaemon:
             raise SystemExit(f'schema not found in {schema_dir}')
         self.settings = Gio.Settings(settings_schema=schema)
         self.proc = None
+        self.pgid = None
+        self.watchdog_interval = watchdog_interval
         self.settings.connect('changed::enabled', self._on_changed)
 
     def _on_changed(self, settings, key):
@@ -52,7 +54,18 @@ class StayAwakeDaemon:
     def start(self):
         if self.proc is None:
             print('stay-awake: acquiring inhibitor', flush=True)
-            self.proc = subprocess.Popen(ARGV, stdin=subprocess.PIPE)
+            proc = subprocess.Popen(ARGV, stdin=subprocess.PIPE,
+                                    start_new_session=True)
+            self.proc = proc
+            self.pgid = os.getpgid(proc.pid)
+
+    def kill_group(self):
+        if self.pgid is not None:
+            try:
+                os.killpg(self.pgid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            self.pgid = None
 
     def stop(self):
         if self.proc is None:
@@ -66,9 +79,19 @@ class StayAwakeDaemon:
         try:
             proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
-            proc.kill()
+            self.kill_group()
             proc.wait()
+        self.pgid = None
         print('stay-awake: released inhibitor', flush=True)
+
+    def watchdog(self):
+        if (self.settings.get_boolean('enabled') and
+                (self.proc is None or self.proc.poll() is not None)):
+            print('stay-awake: watchdog restarting inhibitor', flush=True)
+            self.kill_group()
+            self.proc = None
+            self.start()
+        return GLib.SOURCE_CONTINUE
 
     def apply(self):
         if self.settings.get_boolean('enabled'):
@@ -84,12 +107,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--schemadir', type=pathlib.Path,
                         default=default_schema_dir())
+    parser.add_argument('--watchdog-interval', type=int, default=20,
+                        help='seconds between inhibitor health checks')
     args = parser.parse_args()
 
-    daemon = StayAwakeDaemon(args.schemadir)
+    daemon = StayAwakeDaemon(args.schemadir, args.watchdog_interval)
     daemon.apply()
 
     loop = GLib.MainLoop()
+    GLib.timeout_add_seconds(args.watchdog_interval, daemon.watchdog)
 
     def terminate():
         daemon.quit()

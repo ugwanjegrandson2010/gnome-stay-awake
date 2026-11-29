@@ -48,7 +48,8 @@ class ArtifactTests(unittest.TestCase):
     def test_daemon_constructs_blocking_inhibitor(self):
         src = (ROOT / 'bin' / 'stay-awake-daemon.py').read_text()
         for token in ('systemd-inhibit', '--what=sleep:idle:handle-lid-switch',
-                      '--mode=block', '/bin/cat', 'PIPE', 'close'):
+                      '--mode=block', '/bin/cat', 'PIPE', 'close',
+                      'start_new_session', 'killpg', 'watchdog'):
             self.assertIn(token, src, f'daemon missing {token}')
 
     def test_extension_toggles_setting_and_has_no_subprocess(self):

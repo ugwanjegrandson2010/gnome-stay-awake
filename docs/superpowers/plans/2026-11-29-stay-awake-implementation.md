@@ -87,6 +87,14 @@ The inhibitor was moved from `extension.js` to `bin/stay-awake-daemon.py` and
 new extensions. Contract and integration tests were updated first (RED), then
 the daemon implemented (GREEN). The extension is UI-only.
 
+### Review fixes (2026-11-29)
+- Panel icon now follows `changed::enabled`, verified by a Node behavior test.
+- Daemon watchdog with kill-group cleanup, verified by a live crash test.
+- Live tests stop the installed service during the run to avoid two daemons
+  sharing one GSettings key.
+- Accepted review notes: extra CLI verbs and `status` commands are intentional
+  conveniences; schema path duplication is kept for shell/Python/JS simplicity.
+
 ### Task 5: Publish and bug sweep
 
 - [ ] **Step 1: `gh repo create ugwanjegrandson2010/gnome-stay-awake --public --source=. --push`**

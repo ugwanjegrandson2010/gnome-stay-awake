@@ -8,4 +8,5 @@
 - GNOME 45+ ESM extension skeleton: default-exported class extending Extension, `enable()`/`disable()`, imports from `resource:///org/gnome/shell/extensions/extension.js`, panel via `resource:///org/gnome/shell/ui/panelMenu.js` and `main.js`.
 - Extension-local schema dir + compiled gschemas.compiled avoids global schema installation.
 - Existing stay-awake on this host: `hermes-stay-awake.service` (enabled/active) plus a loose systemd-inhibit process; extension will take ownership after verification.
-- GitHub repo `ugwanjegrandson2010/gnome-stay-awake` does not exist yet; will create.
+- GitHub repo ugwanjegrandson2010/gnome-stay-awake created; remote master verified at 3575c1e3e7f4abb1f56986a6f1eacd203172d36d.
+- GNOME Shell 51 cannot see a newly installed extension on this Wayland session without re-login; panel cup is enabled for next login while the daemon already works now.

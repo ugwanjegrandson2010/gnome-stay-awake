@@ -33,7 +33,9 @@ The panel button writes that key. `stay-awake.service` runs
 `bin/stay-awake-daemon.py`, which watches the key and holds a blocking
 `systemd-inhibit` lock over `sleep`, `idle` and `handle-lid-switch`. The daemon
 uses `/bin/cat` with its stdin held open; closing stdin releases the lock
-cleanly, so no child process is orphaned.
+cleanly, so no child process is orphaned. A 20-second watchdog restarts the
+inhibitor if it dies unexpectedly. Override the schema directory with
+`STAY_AWAKE_SCHEMA_DIR` when running from a source checkout.
 
 ## Tests
 

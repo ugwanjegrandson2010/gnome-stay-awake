@@ -42,6 +42,10 @@ inhibitor moved into a Python user service (`stay-awake.service` +
 same GSettings key. The daemon holds a `systemd-inhibit` lock around `/bin/cat`
 with stdin held open; closing stdin releases it without orphan processes.
 
+The watchdog from the original extension design is implemented in the daemon
+instead, as a 20-second health check that restarts a dead inhibitor child and
+cleans up its process group.
+
 ## Builder's calls
 - Use a unicode cup glyph instead of an SVG because no suitable symbolic cup icon exists locally.
 - Keep the inhibitor process owned by the extension; no separate daemon.
