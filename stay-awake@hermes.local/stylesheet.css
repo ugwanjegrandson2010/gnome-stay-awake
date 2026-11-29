@@ -1,0 +1,7 @@
+.stay-awake-icon {
+    font-size: 17px;
+}
+
+.stay-awake-icon.stay-awake-off {
+    opacity: 0.45;
+}

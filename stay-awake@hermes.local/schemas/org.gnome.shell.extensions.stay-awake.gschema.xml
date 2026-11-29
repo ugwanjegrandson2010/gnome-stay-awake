@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="gnome-stay-awake">
+  <schema id="org.gnome.shell.extensions.stay-awake" path="/org/gnome/shell/extensions/stay-awake/">
+    <key name="enabled" type="b">
+      <default>true</default>
+      <summary>Stay awake enabled</summary>
+      <description>When true, the extension holds a blocking sleep, idle and lid-switch inhibitor.</description>
+    </key>
+  </schema>
+</schemalist>
