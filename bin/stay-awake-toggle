@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Read or change the Stay Awake GSettings key.
+set -euo pipefail
+
+SCHEMA="org.gnome.shell.extensions.stay-awake"
+if [ -n "${STAY_AWAKE_SCHEMA_DIR:-}" ]; then
+  SCHEMA_DIR="$STAY_AWAKE_SCHEMA_DIR"
+elif [ -f "$HOME/.local/share/stay-awake/schemas/gschemas.compiled" ]; then
+  SCHEMA_DIR="$HOME/.local/share/stay-awake/schemas"
+else
+  SCHEMA_DIR="$(cd "$(dirname "$0")/../stay-awake@hermes.local/schemas" && pwd)"
+fi
+CMD="${1:-toggle}"
+
+case "$CMD" in
+  on|off)
+    VALUE="$([ "$CMD" = on ] && echo true || echo false)"
+    ;;
+  toggle)
+    CURRENT="$(gsettings --schemadir "$SCHEMA_DIR" get "$SCHEMA" enabled)"
+    VALUE="$([ "$CURRENT" = true ] && echo false || echo true)"
+    ;;
+  status)
+    gsettings --schemadir "$SCHEMA_DIR" get "$SCHEMA" enabled
+    exit 0
+    ;;
+  *)
+    echo "usage: $0 {on|off|toggle|status}" >&2
+    exit 2
+    ;;
+esac
+
+gsettings --schemadir "$SCHEMA_DIR" set "$SCHEMA" enabled "$VALUE"
+gsettings --schemadir "$SCHEMA_DIR" get "$SCHEMA" enabled

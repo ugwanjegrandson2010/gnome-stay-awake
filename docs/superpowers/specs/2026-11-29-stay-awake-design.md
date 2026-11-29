@@ -32,6 +32,16 @@ The user wants a cup icon in the GNOME top bar, like Omarchy's stay-awake contro
 6. `tests/` — contract tests and integration toggle test.
 7. `README.md`, `LICENSE`, `CHANGELOG.md`.
 
+## Revision 2026-11-29
+
+GNOME Shell caches its extension list at startup and cannot rescan a newly
+installed extension on this Wayland session without a re-login. To keep the
+core behaviour testable immediately and independent of shell restarts, the
+inhibitor moved into a Python user service (`stay-awake.service` +
+`stay-awake-daemon.py`). The extension is now a thin panel UI that writes the
+same GSettings key. The daemon holds a `systemd-inhibit` lock around `/bin/cat`
+with stdin held open; closing stdin releases it without orphan processes.
+
 ## Builder's calls
 - Use a unicode cup glyph instead of an SVG because no suitable symbolic cup icon exists locally.
 - Keep the inhibitor process owned by the extension; no separate daemon.

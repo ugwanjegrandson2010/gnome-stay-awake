@@ -45,17 +45,16 @@ class ArtifactTests(unittest.TestCase):
         self.assertIn('Main.panel.addToStatusArea', src)
         self.assertIn('\u2615', src)
 
-    def test_extension_constructs_blocking_inhibitor(self):
-        src = (EXT / 'extension.js').read_text()
+    def test_daemon_constructs_blocking_inhibitor(self):
+        src = (ROOT / 'bin' / 'stay-awake-daemon.py').read_text()
         for token in ('systemd-inhibit', '--what=sleep:idle:handle-lid-switch',
-                      '--mode=block', '/usr/bin/sleep', "'infinity'"):
-            self.assertIn(token, src, f'extension.js missing {token}')
+                      '--mode=block', '/bin/cat', 'PIPE', 'close'):
+            self.assertIn(token, src, f'daemon missing {token}')
 
-    def test_extension_syncs_state_and_has_watchdog(self):
+    def test_extension_toggles_setting_and_has_no_subprocess(self):
         src = (EXT / 'extension.js').read_text()
-        self.assertIn('changed::enabled', src)
-        self.assertIn('GLib.timeout_add_seconds', src)
-        self.assertIn('force_exit', src)
+        self.assertIn("set_boolean('enabled'", src)
+        self.assertNotIn('systemd-inhibit', src)
 
     def test_extension_javascript_parses(self):
         path = EXT / 'extension.js'

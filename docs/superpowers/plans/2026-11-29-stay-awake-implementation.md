@@ -80,6 +80,13 @@
 - [ ] **Step 4: Run full test suite; expect PASS**
 - [ ] **Step 5: Commit**
 
+### Revision: Task 3 now implemented in daemon
+
+The inhibitor was moved from `extension.js` to `bin/stay-awake-daemon.py` and
+`systemd/stay-awake.service` because the running Wayland shell cannot rescan
+new extensions. Contract and integration tests were updated first (RED), then
+the daemon implemented (GREEN). The extension is UI-only.
+
 ### Task 5: Publish and bug sweep
 
 - [ ] **Step 1: `gh repo create ugwanjegrandson2010/gnome-stay-awake --public --source=. --push`**

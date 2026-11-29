@@ -1,0 +1,12 @@
+[Unit]
+Description=Stay Awake sleep inhibitor
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.local/bin/stay-awake-daemon.py --schemadir %h/.local/share/stay-awake/schemas
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target
