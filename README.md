@@ -1,8 +1,8 @@
 # Stay Awake
 
-A one-click cup indicator for the GNOME top bar that keeps this machine awake.
-One click blocks sleep, idle blanking and lid-suspend; another click restores
-normal behaviour. The setting survives reboots and shell restarts.
+A 24px cup button in the GNOME top bar that keeps this machine awake. Click the
+cup to block sleep, idle blanking and lid-suspend; click again to restore normal
+behaviour. The setting survives reboots and shell restarts.
 
 ## Requirements
 
@@ -18,13 +18,20 @@ normal behaviour. The setting survives reboots and shell restarts.
 
 The installer copies the extension, compiles its GSettings schema, installs the
 daemon and user service, and adds the extension to your login extensions. On a
-Wayland session the cup appears after your next login; the daemon starts
-immediately.
+Wayland session GNOME Shell 51 may not show a newly installed extension until
+you log out and back in. To reload the extension immediately after an upgrade:
+
+```bash
+./scripts/install.sh reload
+```
 
 ## Use
 
-- Click the ☕ cup in the top bar to toggle. It dims when stay-awake is off.
+- Click the 24px cup button in the top bar to toggle. Solid = on; dimmed = off.
+  Hover for the current state.
 - CLI: `~/.local/bin/stay-awake-toggle {on|off|toggle|status}`
+- If the button is missing, run `gnome-extensions info stay-awake@hermes.local`.
+  It should say `Enabled: Yes` and should not say `State: ERROR`.
 
 ## How it works
 
@@ -37,6 +44,24 @@ cleanly, so no child process is orphaned. A 20-second watchdog restarts the
 inhibitor if it dies unexpectedly. Override the schema directory with
 `STAY_AWAKE_SCHEMA_DIR` when running from a source checkout.
 
+The extension uses a 24px SVG cup icon (`icons/stay-awake-symbolic.svg`) so it
+aligns with the GNOME status area. `PanelMenu.Button` is a `Clutter.Actor` and
+does not emit a `clicked` signal; the extension handles `button-press-event` and
+filters for the primary mouse button. The panel UI writes the GSettings key; the
+daemon owns the inhibitor.
+
+## Troubleshooting
+
+- If the cup is missing or the extension shows `State: ERROR`, run
+  `./scripts/install.sh reload`, then check `gnome-extensions info
+  stay-awake@hermes.local` again.
+- GNOME Shell 51 caches its extension list at startup. If a reload does not
+  take effect, log out and back in.
+- Check `journalctl --user -b | grep -i 'stay-awake'` for extension errors.
+- If the inhibitor is missing but the extension is enabled, check
+  `systemctl --user status stay-awake.service` and
+  `systemd-inhibit --list | grep stay-awake`.
+
 ## Tests
 
 ```bash
@@ -44,9 +69,9 @@ python3 -m unittest discover -s tests -v
 STAY_AWAKE_INTEGRATION=1 python3 -m unittest tests.test_integration -v
 ```
 
-The first suite checks artifact contracts and JavaScript syntax. The second
-exercises the real daemon against logind and verifies inhibitor creation,
-removal and clean shutdown.
+The first suite checks artifact contracts, JavaScript syntax, the panel button
+behavior, and the icon asset. The second exercises the real daemon against
+logind and verifies inhibitor creation, removal and clean shutdown.
 
 ## Uninstall
 

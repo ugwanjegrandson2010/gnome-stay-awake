@@ -19,6 +19,15 @@ enable_at_login() {
   gsettings set org.gnome.shell enabled-extensions "$new"
 }
 
+reload_extension() {
+  systemctl --user restart stay-awake.service 2>/dev/null || true
+  if command -v gnome-extensions >/dev/null 2>&1; then
+    gnome-extensions disable "$UUID" 2>/dev/null || true
+    sleep 1
+    gnome-extensions enable "$UUID"
+  fi
+}
+
 disable_at_login() {
   local current new
   current="$(gsettings get org.gnome.shell enabled-extensions)"
@@ -43,7 +52,12 @@ case "${1:-install}" in
     systemctl --user daemon-reload
     systemctl --user enable --now stay-awake.service
     echo "installed $UUID and stay-awake.service"
-    echo "the cup indicator appears in the top bar after next login"
+    echo "the 24px cup icon appears in the top bar after next login"
+    echo "to reload it now: $0 reload"
+    ;;
+  reload)
+    reload_extension
+    echo "reloaded $UUID and stay-awake.service"
     ;;
   uninstall)
     systemctl --user disable --now stay-awake.service 2>/dev/null || true
@@ -64,7 +78,7 @@ case "${1:-install}" in
     systemd-inhibit --list 2>/dev/null | grep "$UUID" || true
     ;;
   *)
-    echo "usage: $0 {install|uninstall|status}" >&2
+    echo "usage: $0 {install|uninstall|reload|status}" >&2
     exit 2
     ;;
 esac

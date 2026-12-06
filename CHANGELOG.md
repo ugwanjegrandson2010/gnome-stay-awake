@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — 2026-12-06
+
+- Fixed the panel button: `PanelMenu.Button` has no `clicked` signal. The old
+  handler aborted `enable()` and left the extension in `State: ERROR`. The
+  extension now handles `button-press-event` and filters for the primary mouse
+  button.
+- Replaced the 17px unicode cup label with a 24px SVG cup icon so the button
+  aligns with the GNOME status area.
+- Added hover/accessible state text and an installer `reload` command.
+
 ## 0.1.0 — 2026-11-29
 
 - Initial GNOME Shell 51 cup indicator extension.

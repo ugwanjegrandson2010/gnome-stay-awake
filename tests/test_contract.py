@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
+
 """Contract tests for the stay-awake GNOME Shell extension artifacts."""
+
 import json
 import os
 import pathlib
@@ -43,7 +45,26 @@ class ArtifactTests(unittest.TestCase):
         self.assertIn('resource:///org/gnome/shell/ui/panelMenu.js', src)
         self.assertIn('extends Extension', src)
         self.assertIn('Main.panel.addToStatusArea', src)
-        self.assertIn('\u2615', src)
+        self.assertIn('St.Icon', src)
+        self.assertIn('stay-awake-symbolic.svg', src)
+
+    def test_extension_uses_valid_click_signal(self):
+        src = (EXT / 'extension.js').read_text()
+        self.assertIn("connect('button-press-event'", src)
+        self.assertNotIn("connect('clicked'", src)
+        self.assertIn('Clutter.BUTTON_PRIMARY', src)
+        self.assertIn('EVENT_STOP', src)
+
+    def test_panel_icon_asset_is_24x24_svg(self):
+        path = EXT / 'icons' / 'stay-awake-symbolic.svg'
+        self.assertTrue(path.is_file(), f'missing {path}')
+        svg = path.read_text()
+        self.assertIn('<svg', svg)
+        self.assertIn('viewBox="0 0 24 24"', svg)
+
+    def test_extension_does_not_use_unicode_panel_label(self):
+        src = (EXT / 'extension.js').read_text()
+        self.assertNotIn('\u2615', src)
 
     def test_daemon_constructs_blocking_inhibitor(self):
         src = (ROOT / 'bin' / 'stay-awake-daemon.py').read_text()
@@ -71,9 +92,10 @@ class ArtifactTests(unittest.TestCase):
             self.assertTrue(path.is_file(), f'missing {path}')
             self.assertTrue(os.access(path, os.X_OK), f'{path} not executable')
 
-    def test_installer_supports_uninstall(self):
+    def test_installer_supports_uninstall_and_reload(self):
         src = (ROOT / 'scripts/install.sh').read_text()
         self.assertIn('uninstall', src)
+        self.assertIn('reload', src)
         self.assertIn('stay-awake@hermes.local', src)
 
 

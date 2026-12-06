@@ -1,5 +1,15 @@
 # Progress Log
 
+## 2026-12-06 — Panel button fix
+
+- Root cause: the extension connected to a non-existent `clicked` signal on
+  `PanelMenu.Button`, which put the extension in `State: ERROR` and hid the
+  panel button.
+- Replaced the signal with `button-press-event`, filtered for the primary
+  button, and replaced the 17px unicode label with a 24px SVG cup icon.
+- Added tooltip/accessible state text, an installer `reload` command, and
+  regression tests for the click signal, icon asset, and button behavior.
+
 ## 2026-11-29 — Phase 1
 - Loaded skills: brainstorming, writing-plans, planning-with-files, test-driven-development, incremental-implementation, verification-before-completion, repository-publisher, code-review, ui-skills-root.
 - Probed host stack and confirmed GNOME Shell 51.

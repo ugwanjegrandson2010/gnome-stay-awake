@@ -46,7 +46,19 @@ The watchdog from the original extension design is implemented in the daemon
 instead, as a 20-second health check that restarts a dead inhibitor child and
 cleans up its process group.
 
+## Revision 2026-12-06 — Panel button fix
+
+- Root cause: `PanelMenu.Button` is a `Clutter.Actor` and does not emit a
+  `clicked` signal. The old handler threw `No signal 'clicked'` and left the
+  extension in `State: ERROR`, so the button did not appear.
+- Replaced the unicode label with a 24px SVG cup icon so the button aligns with
+  the GNOME status area.
+- Added primary-button filtering, hover/accessible state text, and an installer
+  `reload` command.
+
 ## Builder's calls
-- Use a unicode cup glyph instead of an SVG because no suitable symbolic cup icon exists locally.
+
+- Use a 24px SVG cup icon so the button aligns with the GNOME status area; the
+  old unicode label was too small.
 - Keep the inhibitor process owned by the extension; no separate daemon.
 - Default `enabled=true` because the user's standing preference is a machine that never sleeps while working.
