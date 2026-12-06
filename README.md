@@ -17,9 +17,10 @@ behaviour. The setting survives reboots and shell restarts.
 ```
 
 The installer copies the extension, compiles its GSettings schema, installs the
-daemon and user service, and adds the extension to your login extensions. On a
-Wayland session GNOME Shell 51 may not show a newly installed extension until
-you log out and back in. To reload the extension immediately after an upgrade:
+daemon and user service, enables the extension at login, and turns stay-awake on
+by default. On a Wayland session GNOME Shell 51 may not show a newly installed
+extension until you log out and back in. To reload the extension immediately
+after an upgrade:
 
 ```bash
 ./scripts/install.sh reload

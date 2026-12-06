@@ -96,6 +96,7 @@ class ArtifactTests(unittest.TestCase):
         src = (ROOT / 'scripts/install.sh').read_text()
         self.assertIn('uninstall', src)
         self.assertIn('reload', src)
+        self.assertIn('enabled true', src)
         self.assertIn('stay-awake@hermes.local', src)
 
 

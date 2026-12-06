@@ -43,6 +43,7 @@ case "${1:-install}" in
     glib-compile-schemas "$DEST/schemas"
     cp "${REPO}/${UUID}/schemas/${SCHEMA}.gschema.xml" "$DATA/schemas/"
     glib-compile-schemas "$DATA/schemas"
+    gsettings --schemadir "$DATA/schemas" set "$SCHEMA" enabled true
 
     install -m 755 "${REPO}/bin/stay-awake-toggle" "${HOME}/.local/bin/stay-awake-toggle"
     install -m 755 "${REPO}/bin/stay-awake-daemon.py" "${HOME}/.local/bin/stay-awake-daemon.py"
