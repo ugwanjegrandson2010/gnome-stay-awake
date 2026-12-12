@@ -56,7 +56,9 @@ const settings = new FakeSettings();
 const ext = new StayAwakeExtension();
 ext.metadata = {name: 'Stay Awake'};
 ext.uuid = 'stay-awake@hermes.local';
-ext.path = {
+// GNOME 45+: `path` is a string, `dir` is the Gio.File.
+ext.path = '/tmp/stay-awake@hermes.local';
+ext.dir = {
     get_child: (name) => ({
         get_child: (child) => ({ get_path: () => `/tmp/${name}/${child}` }),
     }),

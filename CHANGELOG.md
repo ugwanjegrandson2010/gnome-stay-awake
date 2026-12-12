@@ -2,6 +2,10 @@
 
 ## Unreleased — 2026-12-06
 
+- Fixed the panel button not loading at all: `this.path` is a plain string on
+  GNOME 45+, so `this.path.get_child(...)` threw before the button was created.
+  The icon path now comes from `this.dir` (the `Gio.File`), and a regression
+  test guards against reverting to the string API.
 - Fixed the panel button: `PanelMenu.Button` has no `clicked` signal. The old
   handler aborted `enable()` and left the extension in `State: ERROR`. The
   extension now handles `button-press-event` and filters for the primary mouse

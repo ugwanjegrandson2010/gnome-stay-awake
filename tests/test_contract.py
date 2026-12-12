@@ -48,6 +48,11 @@ class ArtifactTests(unittest.TestCase):
         self.assertIn('St.Icon', src)
         self.assertIn('stay-awake-symbolic.svg', src)
 
+    def test_extension_resolves_icon_path_from_dir_not_path_string(self):
+        src = (EXT / 'extension.js').read_text()
+        self.assertIn('this.dir.get_child', src)
+        self.assertNotIn('this.path.get_child', src)
+
     def test_extension_uses_valid_click_signal(self):
         src = (EXT / 'extension.js').read_text()
         self.assertIn("connect('button-press-event'", src)

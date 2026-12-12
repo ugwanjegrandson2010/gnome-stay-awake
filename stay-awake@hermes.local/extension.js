@@ -10,7 +10,8 @@ export default class StayAwakeExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
 
-        const iconPath = this.path.get_child('icons')
+        // GNOME 45+: `this.path` is a string; `this.dir` is the Gio.File.
+        const iconPath = this.dir.get_child('icons')
             .get_child('stay-awake-symbolic.svg')
             .get_path();
         this._icon = new St.Icon({
