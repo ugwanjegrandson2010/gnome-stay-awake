@@ -22,8 +22,31 @@ class FakeSettings {
 }
 
 class FakeLabel {
-    constructor(text) { this.text = text ?? ''; }
+    constructor(props) {
+        props = props ?? {};
+        this.text = props.text ?? '';
+        this.style_class = props.style_class ?? '';
+    }
     set_text(text) { this.text = text; }
+}
+
+class FakeIcon {
+    constructor(props) {
+        props = props ?? {};
+        Object.assign(this, props);
+        this.gicon = null;
+        this.icon_size = 0;
+    }
+}
+
+class FakeBoxLayout {
+    constructor(props) {
+        props = props ?? {};
+        this.orientation = props.orientation;
+        this.style_class = props.style_class ?? '';
+        this.children = [];
+    }
+    add_child(child) { this.children.push(child); }
 }
 
 class FakeMenuItem {
@@ -31,6 +54,16 @@ class FakeMenuItem {
         this.label = new FakeLabel(text);
         this.params = params ?? {};
         this.handlers = {};
+        this._ornamentIcon = new FakeIcon({});
+        this.actor = {
+            children: [this._ornamentIcon, this.label],
+            style_class: '',
+            add_child(child) { this.children.push(child); },
+            remove_child(item) {
+                this.children = this.children.filter((candidate) => candidate !== item);
+            },
+            get_children() { return this.children; },
+        };
     }
     connect(signal, cb) { this.handlers[signal] = cb; return 1; }
     activate() {
@@ -42,10 +75,6 @@ class FakeMenuItem {
 class FakeMenu {
     constructor() { this.items = []; }
     addMenuItem(item) { this.items.push(item); return item; }
-}
-
-class FakeIcon {
-    constructor(props) { Object.assign(this, props); }
 }
 
 class FakeButton {
@@ -61,7 +90,7 @@ class FakeButton {
 }
 
 const Gio = { icon_new_for_string: (path) => ({ path }) };
-const St = { Icon: FakeIcon };
+const St = {Icon: FakeIcon, Label: FakeLabel, BoxLayout: FakeBoxLayout};
 const Main = { panel: { addToStatusArea() {} } };
 const PanelMenu = { Button: FakeButton };
 const PopupMenu = {
@@ -88,38 +117,66 @@ ext.dir = {
 ext.getSettings = () => settings;
 ext.enable();
 
-if (!ext._statusItem.label.text.includes('ON'))
-    throw new Error('status does not show ON: ' + ext._statusItem.label.text);
-if (!ext._toggleItem.label.text.includes('Allow sleep'))
-    throw new Error('toggle label wrong when on: ' + ext._toggleItem.label.text);
-if (!ext._icon.style_class.includes('stay-awake-on'))
+if (ext._headerItem.params.reactive !== false || ext._headerItem.params.can_focus !== false)
+    throw new Error('header must be non-reactive and non-focusable');
+if (ext._actionItem.params.activate !== true)
+    throw new Error('action must be activatable');
+if (ext._headerTitle.text !== 'Stay Awake')
+    throw new Error('header title missing: ' + ext._headerTitle.text);
+if (!ext._headerStatus.text.includes('On'))
+    throw new Error('header status does not show On: ' + ext._headerStatus.text);
+if (!ext._headerSubtitle.text.includes('blocked'))
+    throw new Error('header subtitle does not show blocked: ' + ext._headerSubtitle.text);
+if (ext._headerIcon.gicon.path.endsWith('stay-awake-symbolic.svg') === false)
+    throw new Error('header on icon not used');
+if (ext._actionIcon.gicon.path.endsWith('stay-awake-moon-symbolic.svg') === false)
+    throw new Error('action on icon should be the moon');
+if (ext._actionItem.label.text !== 'Allow sleep')
+    throw new Error('action label wrong when on: ' + ext._actionItem.label.text);
+if (ext._icon.style_class.includes('stay-awake-on') === false)
     throw new Error('initial state rendered as off');
-if (!ext._icon.gicon.path.endsWith('stay-awake-symbolic.svg'))
+if (ext._icon.gicon.path.endsWith('stay-awake-symbolic.svg') === false)
     throw new Error('on icon not used');
 if (ext._indicator.menu.items.length !== 3)
-    throw new Error('expected status, separator and toggle items');
+    throw new Error('expected header, separator and action items');
+if (!ext._indicator.accessible_name.includes('on') ||
+    !ext._indicator.accessible_name.includes('allow sleep'))
+    throw new Error('indicator accessible name missing state/next action');
 
 settings.set_boolean('enabled', false);
-if (!ext._icon.style_class.includes('stay-awake-off'))
+if (ext._icon.style_class.includes('stay-awake-off') === false)
     throw new Error('icon did not switch to off after setting changed');
-if (!ext._statusItem.label.text.includes('OFF'))
-    throw new Error('off status missing: ' + ext._statusItem.label.text);
-if (!ext._toggleItem.label.text.includes('Keep awake'))
-    throw new Error('off toggle label missing: ' + ext._toggleItem.label.text);
-if (!ext._icon.gicon.path.endsWith('stay-awake-off-symbolic.svg'))
-    throw new Error('off icon not used');
+if (!ext._headerStatus.text.includes('Off'))
+    throw new Error('off status missing: ' + ext._headerStatus.text);
+if (!ext._headerSubtitle.text.includes('allowed'))
+    throw new Error('off subtitle missing: ' + ext._headerSubtitle.text);
+if (ext._actionItem.label.text !== 'Keep awake')
+    throw new Error('off action label missing: ' + ext._actionItem.label.text);
+if (ext._actionIcon.gicon.path.endsWith('stay-awake-symbolic.svg') === false)
+    throw new Error('off action icon should be the cup');
+if (ext._headerIcon.gicon.path.endsWith('stay-awake-off-symbolic.svg') === false)
+    throw new Error('off header icon not used');
+if (!ext._indicator.accessible_name.includes('off') ||
+    !ext._indicator.accessible_name.includes('keep awake'))
+    throw new Error('indicator accessible name missing off state/next action');
 
-ext._toggleItem.activate();
+ext._actionItem.activate();
 if (settings.get_boolean() !== true)
-    throw new Error('menu toggle did not turn on');
-if (!ext._statusItem.label.text.includes('ON'))
+    throw new Error('menu action did not turn on');
+if (!ext._headerStatus.text.includes('On'))
     throw new Error('status did not update after turning on');
-if (!ext._toggleItem.label.text.includes('Allow sleep'))
-    throw new Error('toggle label did not update after turning on');
+if (ext._actionIcon.gicon.path.endsWith('stay-awake-moon-symbolic.svg') === false)
+    throw new Error('action icon did not update to moon after turning on');
+if (ext._actionItem.label.text !== 'Allow sleep')
+    throw new Error('action label did not update after turning on');
 
-ext._toggleItem.activate();
+ext._actionItem.activate();
 if (settings.get_boolean() !== false)
-    throw new Error('menu toggle did not turn off');
+    throw new Error('menu action did not turn off');
+if (!ext._headerStatus.text.includes('Off'))
+    throw new Error('status did not update after turning off');
+if (ext._actionIcon.gicon.path.endsWith('stay-awake-symbolic.svg') === false)
+    throw new Error('action icon did not update to cup after turning off');
 
 // The panel button owns the popup menu; it must not also install a raw
 // button-press handler that could toggle the setting behind the user's back.

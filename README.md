@@ -33,10 +33,11 @@ entry left by the old version.
 
 ## Use
 
-- Click the 24px cup button in the top bar to open its menu. The first line
-  shows the current state (ON = sleep, idle blanking and lid-suspend are
-  blocked; OFF = normal behaviour). Choose "Allow sleep (turn off)" or
-  "Keep awake (turn on)" to toggle. Solid cup = on; cup with a slash = off.
+- Click the 24px cup button in the top bar to open its menu. The header shows
+  the current state: "On" with "Sleep · idle blanking · lid switch blocked",
+  or "Off" with "Sleep · idle blanking · lid switch allowed". The one action
+  is labeled by outcome: "Allow sleep" when on, "Keep awake" when off.
+  Filled cup = on; outlined cup with a slash = off.
 - CLI: `~/.local/bin/stay-awake-toggle {on|off|toggle|status}`
 - If the button is missing, run `gnome-extensions info stay-awake@hermes.local`.
   It should say `Enabled: Yes` and should not say `State: ERROR`.
@@ -53,8 +54,9 @@ inhibitor if it dies unexpectedly. Override the schema directory with
 `STAY_AWAKE_SCHEMA_DIR` when running from a source checkout.
 
 The extension uses 24px SVG cup icons (`icons/stay-awake-symbolic.svg` when
-on and `icons/stay-awake-off-symbolic.svg` with a slash when off) so it aligns
-with the GNOME status area. `PanelMenu.Button` owns a popup menu; the extension
+on and `icons/stay-awake-off-symbolic.svg` with a slash when off), plus a
+moon icon for the "Allow sleep" action, so it aligns with the GNOME status
+area. `PanelMenu.Button` owns a popup menu; the extension
 adds a non-reactive status line and a toggle item instead of relying on a
 tooltip (GNOME 51's `St.Icon` has no `set_tooltip_text()`). The panel UI writes
 the GSettings key; the daemon owns the inhibitor.

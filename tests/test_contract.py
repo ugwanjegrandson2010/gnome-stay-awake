@@ -50,6 +50,9 @@ class ArtifactTests(unittest.TestCase):
         self.assertIn('PopupMenu.PopupMenuItem', src)
         self.assertIn('stay-awake-symbolic.svg', src)
         self.assertIn('stay-awake-off-symbolic.svg', src)
+        self.assertIn('stay-awake-moon-symbolic.svg', src)
+        self.assertIn('_headerItem', src)
+        self.assertIn('_actionItem', src)
 
     def test_extension_resolves_icon_path_from_dir_not_path_string(self):
         src = (EXT / 'extension.js').read_text()
@@ -67,12 +70,20 @@ class ArtifactTests(unittest.TestCase):
         self.assertNotIn('this._icon.set_tooltip_text', src)
 
     def test_panel_icon_assets_are_24x24_svgs(self):
-        for name in ('stay-awake-symbolic.svg', 'stay-awake-off-symbolic.svg'):
+        for name in ('stay-awake-symbolic.svg',
+                     'stay-awake-off-symbolic.svg',
+                     'stay-awake-moon-symbolic.svg'):
             path = EXT / 'icons' / name
             self.assertTrue(path.is_file(), f'missing {path}')
             svg = path.read_text()
             self.assertIn('<svg', svg)
             self.assertIn('viewBox="0 0 24 24"', svg)
+
+    def test_on_icon_is_filled_and_off_icon_has_slash(self):
+        on = (EXT / 'icons' / 'stay-awake-symbolic.svg').read_text()
+        off = (EXT / 'icons' / 'stay-awake-off-symbolic.svg').read_text()
+        self.assertIn('fill="currentColor"', on)
+        self.assertIn('M4 20L20 4', off)
 
     def test_extension_does_not_use_unicode_panel_label(self):
         src = (EXT / 'extension.js').read_text()
