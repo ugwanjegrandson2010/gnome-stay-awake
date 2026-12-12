@@ -9,14 +9,29 @@ DATA="${HOME}/.local/share/stay-awake"
 UNIT="${HOME}/.config/systemd/user/stay-awake.service"
 SCHEMA="org.gnome.shell.extensions.stay-awake"
 
-enable_at_login() {
-  local current new
+ensure_enabled() {
+  local current new disabled new_disabled
   current="$(gsettings get org.gnome.shell enabled-extensions)"
-  if [[ "$current" == *"$UUID"* ]]; then
-    return
-  fi
-  new="$(/usr/bin/python3 -c 'import ast,sys; v=sys.argv[1]; v=v[4:] if v.startswith("@as ") else v; l=ast.literal_eval(v); l.append(sys.argv[2]); print(repr(l))' "$current" "$UUID")"
-  gsettings set org.gnome.shell enabled-extensions "$new"
+  case "$current" in
+    *"$UUID"*) ;;
+    *)
+      new="$(/usr/bin/python3 -c 'import ast,sys; v=sys.argv[1]; v=v[4:] if v.startswith("@as ") else v; l=ast.literal_eval(v); l.append(sys.argv[2]); print(repr(l))' "$current" "$UUID")"
+      gsettings set org.gnome.shell enabled-extensions "$new"
+      ;;
+  esac
+
+  # A stale disabled entry would win over the enabled list, so clear it too.
+  disabled="$(gsettings get org.gnome.shell disabled-extensions)"
+  case "$disabled" in
+    *"$UUID"*)
+      new_disabled="$(/usr/bin/python3 -c 'import ast,sys; v=sys.argv[1]; v=v[4:] if v.startswith("@as ") else v; l=[x for x in ast.literal_eval(v) if x != sys.argv[2]]; print(repr(l))' "$disabled" "$UUID")"
+      gsettings set org.gnome.shell disabled-extensions "$new_disabled"
+      ;;
+  esac
+}
+
+enable_at_login() {
+  ensure_enabled
 }
 
 reload_extension() {
@@ -24,7 +39,11 @@ reload_extension() {
   if command -v gnome-extensions >/dev/null 2>&1; then
     gnome-extensions disable "$UUID" 2>/dev/null || true
     sleep 1
-    gnome-extensions enable "$UUID"
+    gnome-extensions enable "$UUID" || true
+    # The CLI can fail to re-register an extension whose list the shell has
+    # not rescanned; make sure the login key still has it and no stale
+    # disabled entry overrides it.
+    ensure_enabled
   fi
 }
 

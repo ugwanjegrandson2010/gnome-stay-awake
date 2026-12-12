@@ -20,7 +20,9 @@
   `gnome-extensions info` reports `Enabled: Yes` and `State: ACTIVE`. The
   interactive session still needs a logout/login to render the panel because
   it has the old module cached and its extension list was emptied by the
-  reinstall.
+  reinstall. That shell also keeps re-adding the UUID to
+  `disabled-extensions`; after login, one `./scripts/install.sh reload` clears
+  the stale entry and enables it (the installer now does this).
 
 ## 2026-12-06 — Panel button fix
 

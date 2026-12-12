@@ -9,6 +9,9 @@
 - Updated the behavior test: the fake `St.Icon` no longer provides the missing
   tooltip method, so the old regression cannot pass against a stub that the
   live shell rejects.
+- `install.sh reload` now copies updated files, recompiles the schema, and
+  clears any stale `disabled-extensions` entry so the extension cannot be left
+  disabled by a reinstall/reload.
 - Fixed the panel button not loading at all: `this.path` is a plain string on
   GNOME 45+, so `this.path.get_child(...)` threw before the button was created.
   The icon path now comes from `this.dir` (the `Gio.File`), and a regression

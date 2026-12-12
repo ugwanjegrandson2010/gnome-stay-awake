@@ -26,6 +26,11 @@ after an upgrade:
 ./scripts/install.sh reload
 ```
 
+After the first login with this version, if the cup still does not appear, run
+`./scripts/install.sh reload` once. GNOME Shell must be restarted to load the
+new code; the reload also re-enables the extension and clears any stale disabled
+entry left by the old version.
+
 ## Use
 
 - Click the 24px cup button in the top bar to open its menu. The first line

@@ -114,6 +114,8 @@ class ArtifactTests(unittest.TestCase):
         # extension, or an upgrade would silently leave the old code running.
         self.assertIn('cp -a "${REPO}/${UUID}" "$DEST"', src)
         self.assertIn('glib-compile-schemas "$DEST/schemas"', src)
+        self.assertIn('ensure_enabled', src)
+        self.assertIn('disabled-extensions', src)
 
 
 if __name__ == '__main__':
