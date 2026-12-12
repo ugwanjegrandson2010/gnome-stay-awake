@@ -1,8 +1,8 @@
 # Stay Awake
 
-A 24px cup button in the GNOME top bar that keeps this machine awake. Click the
-cup to block sleep, idle blanking and lid-suspend; click again to restore normal
-behaviour. The setting survives reboots and shell restarts.
+A 24px cup button in the GNOME top bar that keeps this machine awake. Click
+the cup to open its menu: the menu shows whether the cup is ON or OFF and
+offers a single toggle. The setting survives reboots and shell restarts.
 
 ## Requirements
 
@@ -28,8 +28,10 @@ after an upgrade:
 
 ## Use
 
-- Click the 24px cup button in the top bar to toggle. Solid = on; dimmed = off.
-  Hover for the current state.
+- Click the 24px cup button in the top bar to open its menu. The first line
+  shows the current state (ON = sleep, idle blanking and lid-suspend are
+  blocked; OFF = normal behaviour). Choose "Allow sleep (turn off)" or
+  "Keep awake (turn on)" to toggle. Solid cup = on; cup with a slash = off.
 - CLI: `~/.local/bin/stay-awake-toggle {on|off|toggle|status}`
 - If the button is missing, run `gnome-extensions info stay-awake@hermes.local`.
   It should say `Enabled: Yes` and should not say `State: ERROR`.
@@ -45,19 +47,21 @@ cleanly, so no child process is orphaned. A 20-second watchdog restarts the
 inhibitor if it dies unexpectedly. Override the schema directory with
 `STAY_AWAKE_SCHEMA_DIR` when running from a source checkout.
 
-The extension uses a 24px SVG cup icon (`icons/stay-awake-symbolic.svg`) so it
-aligns with the GNOME status area. `PanelMenu.Button` is a `Clutter.Actor` and
-does not emit a `clicked` signal; the extension handles `button-press-event` and
-filters for the primary mouse button. The panel UI writes the GSettings key; the
-daemon owns the inhibitor.
+The extension uses 24px SVG cup icons (`icons/stay-awake-symbolic.svg` when
+on and `icons/stay-awake-off-symbolic.svg` with a slash when off) so it aligns
+with the GNOME status area. `PanelMenu.Button` owns a popup menu; the extension
+adds a non-reactive status line and a toggle item instead of relying on a
+tooltip (GNOME 51's `St.Icon` has no `set_tooltip_text()`). The panel UI writes
+the GSettings key; the daemon owns the inhibitor.
 
 ## Troubleshooting
 
-- If the cup is missing or the extension shows `State: ERROR`, run
-  `./scripts/install.sh reload`, then check `gnome-extensions info
-  stay-awake@hermes.local` again.
-- GNOME Shell 51 caches its extension list at startup. If a reload does not
-  take effect, log out and back in.
+- If the cup is missing or the extension shows `State: ERROR`, check
+  `journalctl --user -b | grep -i 'stay-awake'` for the JavaScript error, then
+  run `./scripts/install.sh reload` and check `gnome-extensions info
+  stay-awake@hermes.local` again. GNOME Shell 51 caches loaded extension code
+  and its extension list at startup, so an old `State: ERROR` can persist
+  until you log out and back in.
 - Check `journalctl --user -b | grep -i 'stay-awake'` for extension errors.
 - If the inhibitor is missing but the extension is enabled, check
   `systemctl --user status stay-awake.service` and
@@ -70,8 +74,8 @@ python3 -m unittest discover -s tests -v
 STAY_AWAKE_INTEGRATION=1 python3 -m unittest tests.test_integration -v
 ```
 
-The first suite checks artifact contracts, JavaScript syntax, the panel button
-behavior, and the icon asset. The second exercises the real daemon against
+The first suite checks artifact contracts, JavaScript syntax, the panel menu
+behavior, and the icon assets. The second exercises the real daemon against
 logind and verifies inhibitor creation, removal and clean shutdown.
 
 ## Uninstall

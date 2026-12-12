@@ -10,3 +10,6 @@
 - Existing stay-awake on this host: `hermes-stay-awake.service` (enabled/active) plus a loose systemd-inhibit process; extension will take ownership after verification.
 - GitHub repo ugwanjegrandson2010/gnome-stay-awake created; remote master verified at 3575c1e3e7f4abb1f56986a6f1eacd203172d36d.
 - GNOME Shell 51 cannot see a newly installed extension on this Wayland session without re-login; panel cup is enabled for next login while the daemon already works now.
+- GNOME 51's `St.Icon` has no `set_tooltip_text()`; the old behavior test stub provided it, so the live extension failed with `State: ERROR` while the test passed. Stubs need the target version's real API.
+- GNOME Shell caches extension modules and its extension list at startup. After uninstall/reinstall and disable/enable, `ListExtensions` returned empty and the old extension error persisted; a shell restart/logout-login is required to load new code on Wayland.
+- A fresh headless GNOME Shell 51 (private bus/runtime) loads the installed extension with `Enabled: Yes` and `State: ACTIVE`, confirming the new code; the interactive shell still needs a logout/login because it cached the old module and its list was emptied by the reinstall.

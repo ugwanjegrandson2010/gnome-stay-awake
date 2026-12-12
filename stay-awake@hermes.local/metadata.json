@@ -1,7 +1,7 @@
 {
   "uuid": "stay-awake@hermes.local",
   "name": "Stay Awake",
-  "description": "One-click cup indicator that blocks sleep, idle and lid suspend.",
+  "description": "Panel menu showing ON/OFF; toggle a blocking sleep, idle and lid-suspend inhibitor.",
   "shell-version": ["51"],
   "settings-schema": "org.gnome.shell.extensions.stay-awake",
   "url": "https://github.com/ugwanjegrandson2010/gnome-stay-awake"

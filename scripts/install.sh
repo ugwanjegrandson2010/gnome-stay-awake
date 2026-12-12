@@ -57,6 +57,11 @@ case "${1:-install}" in
     echo "to reload it now: $0 reload"
     ;;
   reload)
+    # Copy the working tree so this actually updates an existing install,
+    # then recompile the extension-local schema before reloading.
+    rm -rf "$DEST"
+    cp -a "${REPO}/${UUID}" "$DEST"
+    glib-compile-schemas "$DEST/schemas"
     reload_extension
     echo "reloaded $UUID and stay-awake.service"
     ;;

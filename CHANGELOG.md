@@ -2,6 +2,13 @@
 
 ## Unreleased — 2026-12-06
 
+- Fixed the panel being hidden by `State: ERROR`: removed the
+  `St.Icon.set_tooltip_text()` call, which does not exist in GNOME 51, and
+  replaced it with a popup menu that shows ON/OFF and a toggle item. Added a
+  slashed "off" cup icon so the state is visible without opening the menu.
+- Updated the behavior test: the fake `St.Icon` no longer provides the missing
+  tooltip method, so the old regression cannot pass against a stub that the
+  live shell rejects.
 - Fixed the panel button not loading at all: `this.path` is a plain string on
   GNOME 45+, so `this.path.get_child(...)` threw before the button was created.
   The icon path now comes from `this.dir` (the `Gio.File`), and a regression
